@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #333;
+        }
+
+        header {
+            background: black;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .add-btn {
+            background: black;
+            color: white;
+            width: 100%;
+        }
+
+        .add-btn:hover {
+            background: black;
+        }
+
+        .assignment {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .assignment-info h3 {
+            margin: 0 0 7px;
+        }
+
+        .assignment-info p {
+            margin: 4px 0;
+            color: #666;
+        }
+
+        .completed {
+            background: #e8f5e9;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .complete-btn {
+            background: #22c55e;
+            color: white;
+            margin-right: 5px;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat h3 {
+            font-size: 28px;
+            margin: 0 0 5px;
+            color: black;
+        }
+
+        .stat p {
+            margin: 0;
+        }
+
+        @media (max-width: 600px) {
+            .assignment {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Assignment Tracker</h1>
+        <p>Keep track of your assignments and never miss a deadline!</p>
+    </header>
+
+    <div class="container">
+
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat">
+                <h3 id="total">0</h3>
+                <p>Total Assignments</p>
+            </div>
+
+            <div class="stat">
+                <h3 id="pending">0</h3>
+                <p>Pending</p>
+            </div>
+
+            <div class="stat">
+                <h3 id="completed">0</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+
+        <!-- Add Assignment -->
+        <div class="card">
+            <h2>Add Assignment</h2>
+
+            <div class="form-group">
+                <label for="assignmentName">Assignment Name</label>
+                <input
+                    type="text"
+                    id="assignmentName"
+                    placeholder="e.g. Mathematics Worksheet"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject</label>
+                <select id="subject">
+                    <option value="">Select a subject</option>
+                    <option>Mathematics</option>
+                    <option>Science</option>
+                    <option>English</option>
+                    <option>Geography</option>
+                    <option>History</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="deadline">Deadline</label>
+                <input type="date" id="deadline">
+            </div>
+
+            <button class="add-btn" onclick="addAssignment()">
+                + Add Assignment
+            </button>
+        </div>
+
+        <!-- Assignment List -->
+        <div class="card">
+            <h2>My Assignments</h2>
+
+            <div id="assignmentList">
+                <div class="empty">
+                    No assignments yet. Add one above!
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let assignments = [];
+
+        function addAssignment() {
+            const name = document.getElementById("assignmentName").value;
+            const subject = document.getElementById("subject").value;
+            const deadline = document.getElementById("deadline").value;
+
+            if (name === "" || subject === "" || deadline === "") {
+                alert("Please fill in all the fields.");
+                return;
+            }
+
+            const assignment = {
+                id: Date.now(),
+                name: name,
+                subject: subject,
+                deadline: deadline,
+                completed: false
+            };
+
+            assignments.push(assignment);
+
+            // Clear the form
+            document.getElementById("assignmentName").value = "";
+            document.getElementById("subject").value = "";
+            document.getElementById("deadline").value = "";
+
+            displayAssignments();
+        }
+
+        function displayAssignments() {
+    const list = document.getElementById("assignmentList");
+
+    if (assignments.length === 0) {
+        list.innerHTML = `
+            <div class="empty">
+                No assignments yet. Add one above!
+            </div>
+        `;
+        updateStats();
+        return;
+    }
+
+    // Sort by due date:
+    // Earliest deadline = highest priority
+    assignments.sort((a, b) => {
+        return new Date(a.deadline) - new Date(b.deadline);
+    });
+
+    list.innerHTML = "";
+
+    assignments.forEach(assignment => {
+
+        const div = document.createElement("div");
+
+        div.className = "assignment";
+
+        if (assignment.completed) {
+            div.classList.add("completed");
+        }
+
+        // Calculate urgency
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const dueDate = new Date(assignment.deadline);
+        dueDate.setHours(0, 0, 0, 0);
+
+        const difference = dueDate - today;
+        const daysLeft = Math.ceil(
+            difference / (1000 * 60 * 60 * 24)
+        );
+
+        let urgency = "";
+
+        if (assignment.completed) {
+            urgency = "✓ Completed";
+        } else if (daysLeft < 0) {
+            urgency = "OVERDUE";
+        } else if (daysLeft === 0) {
+            urgency = "DUE TODAY";
+        } else if (daysLeft === 1) {
+            urgency = "DUE TOMORROW";
+        } else if (daysLeft <= 3) {
+            urgency = "DUE SOON";
+        } else {
+            urgency = "UPCOMING";
+        }
+
+        div.innerHTML = `
+            <div class="assignment-info">
+                <h3>${assignment.name}</h3>
+
+                <p>Subject: ${assignment.subject}</p>
+
+                <p>Due:
+                    ${formatDate(assignment.deadline)}
+                </p>
+
+                <p><strong>${urgency}</strong></p>
+            </div>
+
+            <div>
+                <button
+                    class="complete-btn"
+                    onclick="completeAssignment(${assignment.id})">
+                    ${assignment.completed ? "Undo" : "Complete"}
+                </button>
+
+                <button
+                    class="delete-btn"
+                    onclick="deleteAssignment(${assignment.id})">
+                    Delete
+                </button>
+            </div>
+        `;
+
+        list.appendChild(div);
+    });
+
+    updateStats();
+}
+
+        function completeAssignment(id) {
+            const assignment = assignments.find(a => a.id === id);
+
+            if (assignment) {
+                assignment.completed = !assignment.completed;
+            }
+
+            displayAssignments();
+        }
+
+        function deleteAssignment(id) {
+            assignments = assignments.filter(
+                assignment => assignment.id !== id
+            );
+
+            displayAssignments();
+        }
+
+        function formatDate(date) {
+            const options = {
+                year: "numeric",
+                month: "long",
+                day: "numeric"
+            };
+
+            return new Date(date).toLocaleDateString(
+                "en-US",
+                options
+            );
+        }
+
+        function updateStats() {
+            const total = assignments.length;
+
+            const completed = assignments.filter(
+                assignment => assignment.completed
+            ).length;
+
+            const pending = total - completed;
+
+            document.getElementById("total").textContent = total;
+            document.getElementById("pending").textContent = pending;
+            document.getElementById("completed").textContent = completed;
+        }
+    </script>
+
+</body>
+</html>
